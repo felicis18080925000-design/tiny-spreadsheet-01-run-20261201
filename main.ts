@@ -4,17 +4,17 @@ let I=process.env.MAKEFUN_INPUT_DIR??'/input',O=process.env.MAKEFUN_OUTPUT_DIR??
 H=v=>v?.e,T=v=>typeof v,A=v=>T(v)=='number',Q=v=>T(v)=='string',W=v=>T(v)=='boolean',
 TR=/\s*(?:(\d+(?:\.\d+)?)|("(?:[^"]|"")*")|(\$?[A-Z]\$?\d+(?::\$?[A-Z]\$?\d+)?)(?![\w.(])|([A-Za-z_][\w.]*)|(<>|<=|>=|[-+*/^&=<>%(),]))/y,
 LV=[['=','<>','<','>','<=','>='],['&'],['+','-'],['*','/'],['^']],
-cl=s=>[s.charCodeAt(0)-64,+s.slice(1)],
+cl=s=>[s.charCodeAt()-64,+s.slice(1)],
 NT=/^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(%?)\s*$/,
 num=v=>{if(A(v)||H(v))return v;if(v==null)return 0;if(W(v))return+v;let m=NT.exec(v);return m?m[2]?m[1]/100:+m[1]:VA},
 txt=v=>Q(v)||H(v)?v:v==null?'':W(v)?(v?'TRUE':'FALSE'):v?String(+v.toPrecision(15)):'0',
 bool=v=>{if(W(v)||H(v))return v;if(v==null)return!1;if(A(v))return v!=0;v=v.toUpperCase();return v=='TRUE'||(v=='FALSE'?!1:VA)},
-rk=v=>A(v)?0:Q(v)?1:2,
-df=v=>A(v)?0:Q(v)?'':!1,
+rk=v=>Q(v)?1:A(v)?0:2,
+df=v=>Q(v)?'':A(v)?0:!1,
 D=(a,b)=>{if(a==null&&b==null)return 0;if(a==null)a=df(b);if(b==null)b=df(a);
 let r=rk(a),s=rk(b);if(r!=s)return r<s?-1:1;if(r==1){a=a.toLowerCase();b=b.toLowerCase()}else{a=+a;b=+b}return a<b?-1:a>b?1:0},
 fin=x=>Number.isFinite(x)?x:NU,
-wh=v=>H(v)?v:Math.trunc(v),
+wh=v=>v?.e?v:Math.trunc(v),
 K=(v,l,t)=>{let f=-1;for(let k=0;k<l.length;k++){let x=l[k];if(x==null||H(x)||rk(x)!=rk(v))continue;let o=D(x,v);
 if(!t){if(!o)return k}else if(t>0?o<=0:o>=0)f=k;else break}return f};
 function F(s){
@@ -41,7 +41,7 @@ for(let f of fs){let ns=[],o=new Set;B(f.t,ns);for(let q of ns)for(let g of fs)i
 for(let f of fs){let seen=new Set,st=[...f.d];while(st.length){let g=st.pop();if(g==f){f.z=1;break}if(!seen.has(g)){seen.add(g);st.push(...g.d)}}}
 let cv=(c,r)=>{let x=at.get(r*32+c);if(!x)return null;if(!x.t)return x.v;if(x.z)return CI;
 if(x.v===undefined){let v=ev(x.t);x.v=v==null?0:v}return x.v},
-R=n=>n.k=='r'||n.k=='g'?n:null,
+R=n=>n.k=='g'||n.k=='r'?n:null,
 C=q=>{let o=[];for(let r=q.r;r<=q.R;r++)for(let c=q.c;c<=q.C;c++)o.push(cv(c,r));return o},
 U=g=>{let o=[];for(let a of g){let q=R(a);
 if(q){for(let v of C(q)){if(H(v))return v;if(A(v))o.push(v)}}else{let v=num(ev(a));if(H(v))return v;o.push(v)}}return o},
@@ -51,11 +51,11 @@ return n<0?VA:L?t.slice(0,n):n?t.slice(-n):''},
 P=(g,k)=>{let n=num(ev(g[0]));if(H(n))return n;n=Math.floor(n);if(n<61||n>2958465)return NU;
 let d=new Date((n-25569)*864e5);return[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()][k]},
 G=(g,b)=>H(g=U(g))?g:g.reduce((m,x)=>(b?x>m:x<m)?x:m,g[0]??0),
-Y=g=>g.reduce((s,x)=>s+x,0),
+Y=g=>g.reduce((a,b)=>a+b,0),
 FN={
 SUM:g=>H(g=U(g))?g:fin(Y(g)),
 AVERAGE:g=>H(g=U(g))?g:g.length?fin(Y(g)/g.length):DV,
-MIN:g=>G(g,0),MAX:g=>G(g,1),
+MAX:g=>G(g,1),MIN:g=>G(g,0),
 COUNT:g=>{let n=0;for(let a of g){let q=R(a);if(q)for(let v of C(q))n+=A(v);else{let v=ev(a);n+=A(v)||W(v)||Q(v)&&!H(num(v))}}return n},
 IF:g=>{let c=bool(ev(g[0]));return H(c)?c:c?ev(g[1]):g[2]?ev(g[2]):!1},
 VLOOKUP:g=>{let v=ev(g[0]);if(H(v))return v;if(v==null)return NA;
@@ -69,19 +69,19 @@ MATCH:g=>{let v=ev(g[0]);if(H(v))return v;if(v==null)return NA;
 let q=R(g[1]);if(!q)return VA;let t=1;if(g[2]){t=wh(num(ev(g[2])));if(H(t))return t;t=Math.sign(t)}
 if(q.r!=q.R&&q.c!=q.C)return NA;let k=K(v,C(q),t);return k<0?NA:k+1},
 CONCAT:g=>{let s='';for(let a of g){let q=R(a);for(let v of q?C(q):[ev(a)]){let t=txt(v);if(H(t))return t;s+=t}}return s},
-LEFT:g=>S(g,1),RIGHT:g=>S(g,0),
-LEN:g=>{let t=txt(ev(g[0]));return H(t)?t:t.length},
+RIGHT:g=>S(g,0),LEFT:g=>S(g,1),
+LEN:g=>{let s=txt(ev(g[0]));return H(s)?s:s.length},
 DATE:g=>{let p=[];for(let a of g){let v=wh(num(ev(a)));if(H(v))return v;p.push(v)}
 let[y,m,d]=p;if(y<1900||y>9999)return NU;m=y*12+(m-1);y=Math.floor(m/12);m=m-y*12+1;y-=m<=2;
 let F=Math.floor,e=F(y/400),o=y-e*400,s=e*146097+(o*365+F(o/4)-F(o/100)+(F((153*(m+(m>2?-3:9))+2)/5)+1-1))-719468+(d-1)+25569;
 return s<61||s>2958465?NU:s},
-YEAR:g=>P(g,0),MONTH:g=>P(g,1),DAY:g=>P(g,2)};
+DAY:g=>P(g,2),MONTH:g=>P(g,1),YEAR:g=>P(g,0)};
 function ev(n){let k=n.k;
 if(k=='l')return n.v;if(k=='r')return cv(n.c,n.r);if(k=='g')return VA;if(k=='x')return NM;
 if(k=='f'){let f=FN[n.n],a=AR[n.n],l=n.g.length;return f?l*10+9<a||l>a%10?VA:f(n.g):NM}
 let o=n.o,a=ev(n.a),x,y;
-if(k=='n'){if(o=='+')return a;x=num(a);return H(x)?x:x?-x:0}
-if(k=='p'){x=num(a);return H(x)?x:x/100}
+if(k=='n'){if(o=='+')return a;x=num(a);return x?.e?x:x?-x:0}
+if(k=='p'){x=num(a);return x?.e?x:x/100}
 let b=ev(n.b);
 if(o=='&'){x=txt(a);if(H(x))return x;y=txt(b);return H(y)?y:x+y}
 if(LV[0].includes(o)){if(H(a))return a;if(H(b))return b;x=D(a,b);
